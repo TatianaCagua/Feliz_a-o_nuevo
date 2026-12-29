@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Año Nuevo</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            midnight: '#060913',
+            deepnavy: '#0b1121',
+            ivory: '#f7f3eb',
+            champagne: '#f3dfb6',
+            gold: {
+              200: '#faeccb',
+              300: '#f3d492',
+              400: '#e6b85c',
+              500: '#d49d35',
+              600: '#a8781f',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       BASE & NIGHT SKY AMBIENCE
+       ===================================================================== */
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(ellipse at top, #101933 0%, #070b17 55%, #04060d 100%);
+      color: #f7f3eb;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient warm horizon glow */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 15%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90vw;
+      height: 60vh;
+      background: radial-gradient(ellipse at center, rgba(230, 184, 92, 0.07) 0%, rgba(16, 25, 51, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Fullscreen Canvases */
+    #sky-canvas, #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #sky-canvas { z-index: 1; }
+    #fx-canvas { z-index: 60; }
+
+    /* =====================================================================
+       GLASSMORPHISM & CINEMATIC STEP TRANSITIONS
+       ===================================================================== */
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(16, 23, 42, 0.78) 0%, rgba(10, 15, 29, 0.86) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(230, 184, 92, 0.22);
+      box-shadow:
+        0 30px 60px -15px rgba(0, 0, 0, 0.7),
+        0 0 40px rgba(230, 184, 92, 0.05),
+        inset 0 1px 0 rgba(250, 236, 203, 0.1);
+    }
+
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #fdf3dc 0%, #f0ca7d 45%, #d49d35 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .step {
+      display: none;
+      opacity: 0;
+    }
+
+    .step.active {
+      display: block;
+      animation: cinemaIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cinemaIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* =====================================================================
+       5-STAR PROGRESS INDICATOR
+       ===================================================================== */
+    .star-node {
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .star-node.completed,
+    .star-node.current {
+      color: #f3d492;
+      filter: drop-shadow(0 0 8px rgba(230, 184, 92, 0.75));
+    }
+    .star-node.current {
+      transform: scale(1.25);
+    }
+    .star-connector {
+      transition: background 0.55s ease;
+    }
+
+    /* =====================================================================
+       SCREEN 1: ENVELOPE / GOLDEN SEAL BUTTON
+       ===================================================================== */
+    .seal-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f3d492 0%, #e0a943 50%, #c78d24 100%);
+      box-shadow: 0 10px 30px rgba(212, 157, 53, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .seal-btn::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -75%;
+      width: 50%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: rotate(25deg);
+      animation: shimmerSweep 3.8s infinite;
+    }
+    @keyframes shimmerSweep {
+      0%, 70% { left: -75%; }
+      100% { left: 150%; }
+    }
+    .seal-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 16px 38px rgba(230, 184, 92, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    }
+    .seal-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Subtle floating wax seal emblem */
+    .float-slow {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* =====================================================================
+       SCREEN 4: GRATITUDE CARDS & SPECIAL #10
+       ===================================================================== */
+    .gratitude-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(15, 22, 39, 0.68);
+      border: 1px solid rgba(230, 184, 92, 0.22);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .gratitude-card:hover {
+      border-color: rgba(243, 212, 146, 0.58);
+      transform: translateY(-2px);
+    }
+    .gratitude-card.revealed {
+      background: linear-gradient(135deg, rgba(230, 184, 92, 0.12) 0%, rgba(19, 27, 46, 0.85) 100%);
+      border-color: rgba(243, 212, 146, 0.45);
+      animation: cardPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardPop {
+      0% { transform: scale(0.96); }
+      60% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+
+    /* Special #10 Card — ONLY applies once revealed */
+    .special-card.revealed {
+      background: linear-gradient(135deg, rgba(243, 212, 146, 0.24) 0%, rgba(199, 141, 36, 0.16) 50%, rgba(16, 22, 38, 0.9) 100%);
+      border: 1.5px solid #faeccb;
+      box-shadow: 0 0 24px rgba(230, 184, 92, 0.28), inset 0 0 14px rgba(250, 236, 203, 0.14);
+      animation: specialGlow 2.8s ease-in-out infinite;
+    }
+    @keyframes specialGlow {
+      0%, 100% {
+        box-shadow: 0 0 24px rgba(230, 184, 92, 0.28), inset 0 0 14px rgba(250, 236, 203, 0.14);
+      }
+      50% {
+        box-shadow: 0 0 42px rgba(243, 212, 146, 0.55), inset 0 0 20px rgba(250, 236, 203, 0.25);
+      }
+    }
+    .twinkle-mini {
+      animation: twinkleMini 2s ease-in-out infinite;
+    }
+    @keyframes twinkleMini {
+      0%, 100% { opacity: 0.45; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* =====================================================================
+       SCREEN 5: CONTRACT STAMP & PARCHMENT MODAL
+       ===================================================================== */
+    .contract-box {
+      background: linear-gradient(160deg, rgba(22, 29, 49, 0.85) 0%, rgba(12, 17, 31, 0.92) 100%);
+      border: 1px dashed rgba(243, 212, 146, 0.42);
+    }
+    .stamp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px solid #34d399;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+      padding: 6px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transform: rotate(-4deg);
+      animation: stampSlam 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(2.2) rotate(-14deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-4deg); }
+    }
+
+    /* Night Parchment Modal */
+    .parchment-modal {
+      background: linear-gradient(180deg, #161d31 0%, #0e1424 100%);
+      border: 1px solid rgba(243, 212, 146, 0.32);
+      box-shadow: 0 35px 80px rgba(0, 0, 0, 0.85), inset 0 0 40px rgba(230, 184, 92, 0.04);
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(10, 15, 29, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(230, 184, 92, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen px-4 py-7 sm:py-12">
+
+  <!-- Background Sky Canvas: Stars, Shooting Stars, Fine Fireworks -->
+  <canvas id="sky-canvas"></canvas>
+
+  <!-- Foreground FX Canvas: Click Sparkles & Confetti Bursts -->
+  <canvas id="fx-canvas"></canvas>
+
+  <main class="relative z-10 w-full max-w-2xl mx-auto">
+
+    <!-- ===================================================== -->
+    <!-- 5-STAR CONNECTED PROGRESS INDICATOR                   -->
+    <!-- ===================================================== -->
+    <nav id="progress-nav" aria-label="Progreso de la carta" class="mb-6 px-2 sm:px-6 transition-opacity duration-500 opacity-0 pointer-events-none">
+      <div class="flex items-center justify-between">
+        <!-- Stars and connectors generated by JS -->
+      </div>
+      <div class="text-center mt-2.5">
+        <span id="progress-caption" class="text-[11px] uppercase tracking-[0.22em] text-champagne/65 font-medium">
+          Capítulo I · Portada
+        </span>
+      </div>
+    </nav>
+
+    <!-- ===================================================== -->
+    <!-- MAIN GLASSMORPHIC CARD                                -->
+    <!-- ===================================================== -->
+    <div class="glass-panel rounded-[28px] p-6 sm:p-10 md:p-11">
+
+      <!-- =================================================== -->
+      <!-- PANTALLA 1: PORTADA                                 -->
+      <!-- =================================================== -->
+      <section id="step-1" class="step active text-center py-6 sm:py-10">
+        <!-- Subtle Envelope / Wax Seal Visual -->
+        <div class="float-slow mx-auto w-20 h-20 mb-7 rounded-full bg-gradient-to-br from-gold-300/20 to-gold-600/10 border border-gold-300/40 flex items-center justify-center shadow-[0_0_30px_rgba(230,184,92,0.18)]">
+          <svg class="w-9 h-9 text-gold-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+          </svg>
+        </div>
+
+        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-gold-400/10 border border-gold-300/25 text-champagne text-xs tracking-[0.2em] uppercase mb-5">
+          <span>2026</span>
+          <span class="text-gold-300">→</span>
+          <span>2027</span>
+        </div>
+
+        <h1 class="font-serif text-4xl sm:text-5xl font-bold text-gold-gradient leading-tight mb-9 px-2">
+          ¡Feliz Año Nuevo!
+        </h1>
+
+        <button onclick="goToStep(2)" class="seal-btn inline-flex items-center justify-center gap-3 px-9 py-4 rounded-2xl text-midnight font-semibold text-base tracking-wide cursor-pointer">
+          <span>Abrir carta</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- =================================================== -->
+      <!-- PANTALLA 2: COINCIDENCIAS DEL DESTINO               -->
+      <!-- =================================================== -->
+      <section id="step-2" class="step">
+        <div class="text-center mb-6">
+          <p class="text-[11px] uppercase tracking-[0.24em] text-gold-300/80 mb-2">Coincidencias del destino</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-gold-gradient">
+            Estaba escrito
+          </h2>
+        </div>
+
+        <!-- Unified Cohesive Letter & Timeline Container -->
+        <div class="rounded-2xl bg-slate-900/50 border border-gold-300/20 p-6 sm:p-8 mb-8">
+          <!-- Opening Letter Paragraphs strictly up to 'ser mejores amigos:' -->
+          <div class="space-y-4 text-ivory/90 text-[15px] sm:text-base leading-[1.8] font-light">
+            <p>Esta es la carta que ya te había dicho que quería hacerte, y la razón es porque no sé cómo agradecerte por todo lo que has hecho por mí.</p>
+            <p>Desde hace mucho tiempo he pensado que era destino que teníamos que encontrarnos y ser mejores amigos:</p>
+          </div>
+
+          <!-- Subtle Gold Divider -->
+          <div class="my-6 flex items-center gap-3">
+            <span class="flex-1 h-px bg-gradient-to-r from-transparent via-gold-300/35 to-gold-300/35"></span>
+            <span class="text-gold-300/80 text-xs tracking-[0.2em] uppercase">✦</span>
+            <span class="flex-1 h-px bg-gradient-to-l from-transparent via-gold-300/35 to-gold-300/35"></span>
+          </div>
+
+          <!-- Seamless Vertical 3-Step Coincidence Timeline -->
+          <div class="relative pl-10 space-y-5">
+            <!-- Vertical gold connecting line -->
+            <div class="absolute left-[15px] top-3 bottom-3 w-px bg-gradient-to-b from-gold-300/60 via-gold-300/35 to-gold-300/15"></div>
+
+            <!-- Item 1 -->
+            <div class="relative flex items-center gap-3 group cursor-pointer" onclick="burstAtElement(this)">
+              <div class="absolute -left-10 w-8 h-8 rounded-full bg-deepnavy border border-gold-300/45 flex items-center justify-center text-gold-300 group-hover:border-gold-200 group-hover:scale-110 transition-all shadow-[0_0_12px_rgba(230,184,92,0.18)]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2 10h20M4 10c0 3.3 1.8 5 4 5s4-1.7 4-5M12 10c0 3.3 1.8 5 4 5s4-1.7 4-5" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2 10l2-4h2M22 10l-2-4h-2" />
+                </svg>
+              </div>
+              <span class="text-sm sm:text-[15px] text-champagne/90 group-hover:text-ivory transition-colors">Tenemos las mismas gafas que compramos en Punta Cana</span>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="relative flex items-center gap-3 group cursor-pointer" onclick="burstAtElement(this)">
+              <div class="absolute -left-10 w-8 h-8 rounded-full bg-deepnavy border border-gold-300/45 flex items-center justify-center text-gold-300 group-hover:border-gold-200 group-hover:scale-110 transition-all shadow-[0_0_12px_rgba(230,184,92,0.18)]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                </svg>
+              </div>
+              <span class="text-sm sm:text-[15px] text-champagne/90 group-hover:text-ivory transition-colors">Nuestros colegios quedaban muy cerca</span>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="relative flex items-center gap-3 group cursor-pointer" onclick="burstAtElement(this)">
+              <div class="absolute -left-10 w-8 h-8 rounded-full bg-deepnavy border border-gold-300/45 flex items-center justify-center text-gold-300 group-hover:border-gold-200 group-hover:scale-110 transition-all shadow-[0_0_12px_rgba(230,184,92,0.18)]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                </svg>
+              </div>
+              <span class="text-sm sm:text-[15px] text-champagne/90 group-hover:text-ivory transition-colors">El día de orientación estábamos en la misma fila y no lo supimos hasta después</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-white/10">
+          <button onclick="goToStep(1)" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-ivory/80 text-sm font-medium transition-all cursor-pointer">
+            ← Atrás
+          </button>
+          <button onclick="goToStep(3)" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-gold-300 text-midnight text-sm font-semibold hover:shadow-[0_0_20px_rgba(230,184,92,0.35)] transition-all cursor-pointer">
+            Siguiente →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================== -->
+      <!-- PANTALLA 3: ERES MI FAMILIA                         -->
+      <!-- =================================================== -->
+      <section id="step-3" class="step">
+        <div class="text-center mb-6">
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-gold-gradient">
+            Eres mi familia
+          </h2>
+        </div>
+
+        <div class="space-y-4 mb-8 text-[15px] sm:text-base leading-[1.78] font-light">
+          <div class="rounded-2xl bg-slate-900/55 border border-gold-300/18 p-5 sm:p-6 text-ivory/90">
+            <p>Ya casi cumplimos un año de ser amigos y, de verdad, has sido mi familia aquí. Nunca había tenido una amistad así de chévere y linda. Siempre le había pedido a Dios una amistad así y me la dio, y ahora le doy gracias por mandarte a mi vida.</p>
+          </div>
+
+          <div class="rounded-2xl bg-slate-900/55 border border-gold-300/18 p-5 sm:p-6 text-ivory/90">
+            <p>Eres alguien en quien puedo confiar y la primera persona a la que voy a contarle cuando algo me pasa. Estoy muy orgullosa de todo lo que has logrado. Por fuera te ves como un niño chiquito jugando con juguetes y haciendo reír a todos, pero sé que también pasas por momentos difíciles, y por eso, aunque no lo creas, he rezado muchas veces para que te vaya bien, ya sea en exámenes, trabajos, vuelos o en todo. Gracias por confiar en mí y contarme lo que sientes cuando puedes hacerlo. Sabes que no soy buena dando consejos, pero siempre estaré para escucharte, siempre te apoyaré en lo que decidas y siempre puedes contar conmigo.</p>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-r from-gold-400/12 to-gold-300/5 border border-gold-300/35 p-5 sm:p-6 text-champagne font-normal">
+            <p>También gracias por darte cuenta cuando necesito ayuda o necesito un abrazo; nunca sé cómo pedirlo y no sé cómo te das cuenta, pero siempre lo haces.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-white/10">
+          <button onclick="goToStep(2)" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-ivory/80 text-sm font-medium transition-all cursor-pointer">
+            ← Atrás
+          </button>
+          <button onclick="goToStep(4)" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-gold-300 text-midnight text-sm font-semibold hover:shadow-[0_0_20px_rgba(230,184,92,0.35)] transition-all cursor-pointer">
+            Siguiente →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================== -->
+      <!-- PANTALLA 4: LOS "GRACIAS" INTERACTIVOS              -->
+      <!-- =================================================== -->
+      <section id="step-4" class="step">
+        <div class="text-center mb-5">
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-gold-gradient mb-3">
+            Gracias por todo
+          </h2>
+        </div>
+
+        <!-- Grid populated by JS (all 10 look identical before click) -->
+        <div id="gratitude-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-7"></div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-white/10">
+          <button onclick="goToStep(3)" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-ivory/80 text-sm font-medium transition-all cursor-pointer">
+            ← Atrás
+          </button>
+          <button onclick="goToStep(5)" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-gold-300 text-midnight text-sm font-semibold hover:shadow-[0_0_20px_rgba(230,184,92,0.35)] transition-all cursor-pointer">
+            Siguiente →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================== -->
+      <!-- PANTALLA 5: CIERRE, CONTRATO & CARTA COMPLETA       -->
+      <!-- =================================================== -->
+      <section id="step-5" class="step">
+        <div class="text-center mb-7">
+          <div class="inline-flex items-center gap-2 text-gold-300 mb-3">
+            <span class="w-8 h-px bg-gold-300/40"></span>
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2l2.2 6.8h7.2l-5.8 4.2 2.2 6.8-5.8-4.2-5.8 4.2 2.2-6.8-5.8-4.2h7.2z"/>
+            </svg>
+            <span class="w-8 h-px bg-gold-300/40"></span>
+          </div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-gold-gradient leading-snug max-w-lg mx-auto">
+            Espero sigamos creando más recuerdos y momentos juntos. ¡Feliz Año Nuevo!
+          </h2>
+        </div>
+
+        <!-- Official 2027 Brotherhood Contract Card -->
+        <div class="contract-box rounded-2xl p-6 sm:p-7 text-center mb-6 relative overflow-hidden">
+          <p class="text-[11px] uppercase tracking-[0.25em] text-gold-300/80 mb-2">Documento oficial</p>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ivory mb-5">
+            Contrato oficial de hermanos 2027
+          </h3>
+
+          <button id="contract-btn" onclick="signContract()" class="seal-btn w-full sm:w-auto px-8 py-3.5 rounded-2xl text-midnight font-bold text-sm sm:text-base cursor-pointer">
+            Aceptar contrato de hermanos 2027
+          </button>
+
+          <!-- Animated Stamp & Message -->
+          <div id="contract-signed-area" class="hidden mt-5 flex flex-col items-center gap-3">
+            <div class="stamp-badge text-xs sm:text-sm">
+              <span>FIRMADO</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <p class="text-emerald-300 text-sm sm:text-base font-medium">
+              Contrato firmado, nos tendremos que seguir aguantando
+            </p>
+          </div>
+        </div>
+
+        <!-- Button to open full letter modal -->
+        <div class="mb-6">
+          <button onclick="openLetterModal()" class="w-full flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-gold-300/30 hover:border-gold-300/60 text-champagne text-sm font-medium transition-all cursor-pointer">
+            <svg class="w-4 h-4 text-gold-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+            <span>Leer la carta completa</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-white/10">
+          <button onclick="goToStep(4)" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-ivory/80 text-sm font-medium transition-all cursor-pointer">
+            ← Atrás
+          </button>
+          <button onclick="goToStep(1)" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gold-300 text-sm font-medium transition-all cursor-pointer">
+            Volver al inicio
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <p class="text-center text-[11px] tracking-widest uppercase text-ivory/35 mt-6">
+      2026 → 2027
+    </p>
+  </main>
+
+  <!-- ===================================================== -->
+  <!-- FULL LETTER NIGHT-PARCHMENT MODAL                     -->
+  <!-- ===================================================== -->
+  <div id="letter-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="parchment-modal relative w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl p-6 sm:p-10">
+      <button onclick="closeLetterModal()" aria-label="Cerrar carta" class="sticky top-0 float-right w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-champagne transition-colors cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="space-y-4 text-ivory/90 text-[15px] sm:text-base leading-[1.82] font-light pr-2">
+        <p class="font-serif text-2xl sm:text-3xl font-bold text-gold-gradient mb-4">¡Feliz Año Nuevo!</p>
+
+        <p>Esta es la carta que ya te había dicho que quería hacerte, y la razón es porque no sé cómo agradecerte por todo lo que has hecho por mí.</p>
+
+        <p>Desde hace mucho tiempo he pensado que era destino que teníamos que encontrarnos y ser mejores amigos: tenemos las mismas gafas que compramos en Punta Cana, nuestros colegios quedaban muy cerca y también el día de orientación estábamos en la misma fila y no lo supimos hasta después.</p>
+
+        <p>Ya casi cumplimos un año de ser amigos y, de verdad, has sido mi familia aquí. Nunca había tenido una amistad así de chévere y linda. Siempre le había pedido a Dios una amistad así y me la dio, y ahora le doy gracias por mandarte a mi vida.</p>
+
+        <p>Eres alguien en quien puedo confiar y la primera persona a la que voy a contarle cuando algo me pasa. Estoy muy orgullosa de todo lo que has logrado. Por fuera te ves como un niño chiquito jugando con juguetes y haciendo reír a todos, pero sé que también pasas por momentos difíciles, y por eso, aunque no lo creas, he rezado muchas veces para que te vaya bien, ya sea en exámenes, trabajos, vuelos o en todo. Gracias por confiar en mí y contarme lo que sientes cuando puedes hacerlo. Sabes que no soy buena dando consejos, pero siempre estaré para escucharte, siempre te apoyaré en lo que decidas y siempre puedes contar conmigo.</p>
+
+        <p>También gracias por darte cuenta cuando necesito ayuda o necesito un abrazo; nunca sé cómo pedirlo y no sé cómo te das cuenta, pero siempre lo haces.</p>
+
+        <div class="my-5 pl-5 border-l-2 border-gold-300/50 space-y-1.5 text-ivory">
+          <p>Gracias por no dejarme sola.</p>
+          <p>Gracias por estar ahí cuando no me siento bien.</p>
+          <p>Gracias por apoyarme en todo.</p>
+          <p>Gracias por decirme qué está bien y qué no.</p>
+          <p>Gracias por todos esos consejos.</p>
+          <p>Gracias por creer en mí más de lo que yo lo hago.</p>
+          <p>Gracias por hacerme reír tanto.</p>
+          <p>Gracias por cuidarme.</p>
+          <p>Gracias por ir a planes aburridos conmigo, como a Walmart o a desayunar JAJAJA.</p>
+          <p class="font-serif font-semibold text-gold-300 text-lg pt-1">Gracias por ser mi hermano.</p>
+        </div>
+
+        <p class="font-medium text-champagne pt-2">Espero sigamos creando más recuerdos y momentos juntos. ¡Feliz Año Nuevo!</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. 5-STAR PROGRESS BAR & STEP NAVIGATION
+       ===================================================================== */
+    const chapters = [
+      'Capítulo I · Portada',
+      'Capítulo II · Coincidencias del destino',
+      'Capítulo III · Eres mi familia',
+      'Capítulo IV · Los Gracias',
+      'Capítulo V · Cierre y contrato'
+    ];
+
+    let currentStep = 1;
+
+    function buildProgressStars() {
+      const container = document.querySelector('#progress-nav > div');
+      container.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const node = document.createElement('button');
+        node.type = 'button';
+        node.id = `star-node-${i}`;
+        node.className = 'star-node text-ivory/25 cursor-pointer flex items-center justify-center w-7 h-7';
+        node.setAttribute('aria-label', `Ir a pantalla ${i}`);
+        node.innerHTML = `
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2l2.35 7.2h7.55l-6.1 4.45 2.35 7.2-6.15-4.45-6.15 4.45 2.35-7.2-6.1-4.45h7.55z"/>
+          </svg>
+        `;
+        node.addEventListener('click', () => goToStep(i));
+        container.appendChild(node);
+
+        if (i < 5) {
+          const line = document.createElement('div');
+          line.id = `star-line-${i}`;
+          line.className = 'star-connector flex-1 h-[1.5px] mx-1.5 sm:mx-3 bg-white/10 rounded-full';
+          container.appendChild(line);
+        }
+      }
+    }
+
+    function updateProgressUI(step) {
+      const nav = document.getElementById('progress-nav');
+      const caption = document.getElementById('progress-caption');
+
+      if (step === 1) {
+        nav.classList.add('opacity-0', 'pointer-events-none');
+      } else {
+        nav.classList.remove('opacity-0', 'pointer-events-none');
+      }
+
+      caption.textContent = chapters[step - 1] || '';
+
+      for (let i = 1; i <= 5; i++) {
+        const star = document.getElementById(`star-node-${i}`);
+        star.classList.remove('completed', 'current');
+        if (i < step) star.classList.add('completed');
+        if (i === step) star.classList.add('current');
+
+        if (i < 5) {
+          const line = document.getElementById(`star-line-${i}`);
+          line.style.background = i < step
+            ? 'linear-gradient(90deg, #d49d35, #f3d492)'
+            : 'rgba(255,255,255,0.1)';
+        }
+      }
+    }
+
+    function goToStep(stepNumber) {
+      currentStep = stepNumber;
+      document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(`step-${stepNumber}`);
+      if (target) target.classList.add('active');
+      updateProgressUI(stepNumber);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =====================================================================
+       2. INTERACTIVE "GRACIAS" CARDS (SCREEN 4)
+       ===================================================================== */
+    const gratitudeItems = [
+      'Gracias por no dejarme sola.',
+      'Gracias por estar ahí cuando no me siento bien.',
+      'Gracias por apoyarme en todo.',
+      'Gracias por decirme qué está bien y qué no.',
+      'Gracias por todos esos consejos.',
+      'Gracias por creer en mí más de lo que yo lo hago.',
+      'Gracias por hacerme reír tanto.',
+      'Gracias por cuidarme.',
+      'Gracias por ir a planes aburridos conmigo, como a Walmart o a desayunar JAJAJA.',
+      'Gracias por ser mi hermano.'
+    ];
+
+    function renderGratitudeGrid() {
+      const grid = document.getElementById('gratitude-grid');
+      grid.innerHTML = '';
+
+      gratitudeItems.forEach((phrase, idx) => {
+        const isLast = idx === gratitudeItems.length - 1;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.setAttribute('data-revealed', 'false');
+        card.setAttribute('data-special', isLast ? 'true' : 'false');
+
+        // All cards (1–10) look completely IDENTICAL before being clicked
+        card.className = 'gratitude-card rounded-2xl p-4 sm:p-4.5 text-left flex items-center justify-between gap-3';
+        card.innerHTML = `
+          <span class="card-text text-sm text-champagne/75 font-medium">#${idx + 1} · Toca para revelar</span>
+          <span class="card-badge shrink-0 w-7 h-7 rounded-full bg-gold-400/10 border border-gold-300/25 flex items-center justify-center text-gold-300 text-xs">✦</span>
+        `;
+
+        card.addEventListener('click', (e) => {
+          revealGratitudeCard(card, phrase, e.clientX, e.clientY);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function revealGratitudeCard(card, phrase, cx, cy) {
+      if (card.getAttribute('data-revealed') === 'true') return;
+      const isSpecial = card.getAttribute('data-special') === 'true';
+      card.setAttribute('data-revealed', 'true');
+      card.classList.add('revealed');
+
+      const rect = card.getBoundingClientRect();
+      const x = cx || rect.left + rect.width / 2;
+      const y = cy || rect.top + rect.height / 2;
+
+      if (isSpecial) {
+        // Transform card #10 ONLY once clicked
+        card.className = 'gratitude-card special-card revealed sm:col-span-2 rounded-2xl p-6 sm:p-7 text-center flex flex-col items-center justify-center gap-2 mt-1';
+        card.innerHTML = `
+          <div class="flex items-center justify-center gap-3 text-gold-200 mb-1">
+            <span class="twinkle-mini text-sm">✦</span>
+            <svg class="w-5 h-5 text-gold-300" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2l2.35 7.2h7.55l-6.1 4.45 2.35 7.2-6.15-4.45-6.15 4.45 2.35-7.2-6.1-4.45h7.55z"/>
+            </svg>
+            <svg class="w-4 h-4 text-gold-200 twinkle-mini" style="animation-delay:0.25s" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <span class="twinkle-mini text-sm" style="animation-delay:0.5s">✦</span>
+          </div>
+          <span class="font-serif text-2xl sm:text-3xl font-bold text-gold-gradient leading-snug">
+            ${phrase}
+          </span>
+        `;
+        spawnSparkleBurst(x, y, 36);
+        launchConfetti(65);
+      } else {
+        card.querySelector('.card-text').textContent = phrase;
+        card.querySelector('.card-text').className = 'card-text text-sm sm:text-[15px] text-ivory leading-snug font-normal';
+        card.querySelector('.card-badge').textContent = '✓';
+        card.querySelector('.card-badge').className = 'card-badge shrink-0 w-7 h-7 rounded-full bg-gold-400/20 border border-gold-300/40 flex items-center justify-center text-gold-200 text-xs font-bold';
+        spawnSparkleBurst(x, y, 12);
+      }
+    }
+
+    /* =====================================================================
+       3. CONTRACT SIGNING & FULL LETTER MODAL (SCREEN 5)
+       ===================================================================== */
+    function signContract() {
+      const btn = document.getElementById('contract-btn');
+      const signedArea = document.getElementById('contract-signed-area');
+
+      btn.classList.add('hidden');
+      signedArea.classList.remove('hidden');
+      launchConfetti(160);
+
+      // Festive burst of champagne fireworks
+      for (let i = 0; i < 4; i++) {
+        setTimeout(spawnFirework, i * 260);
+      }
+    }
+
+    function openLetterModal() {
+      const modal = document.getElementById('letter-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLetterModal() {
+      const modal = document.getElementById('letter-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('letter-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'letter-modal') closeLetterModal();
+    });
+
+    /* =====================================================================
+       4. BACKGROUND SKY CANVAS (STARS, SHOOTING STARS, FINE FIREWORKS)
+       ===================================================================== */
+    const skyCanvas = document.getElementById('sky-canvas');
+    const skyCtx = skyCanvas.getContext('2d');
+    let stars = [];
+    let shootingStars = [];
+    let fireworks = [];
+    let fwTick = 0;
+    let shootTick = 0;
+
+    function initStars() {
+      stars = [];
+      const count = Math.min(140, Math.floor((window.innerWidth * window.innerHeight) / 9000));
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * skyCanvas.width,
+          y: Math.random() * skyCanvas.height,
+          r: Math.random() * 1.4 + 0.3,
+          baseAlpha: Math.random() * 0.65 + 0.2,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.02 + 0.008
+        });
+      }
+    }
+
+    function spawnShootingStar() {
+      shootingStars.push({
+        x: Math.random() * skyCanvas.width * 0.75,
+        y: Math.random() * skyCanvas.height * 0.35,
+        len: Math.random() * 90 + 60,
+        vx: Math.random() * 5 + 6,
+        vy: Math.random() * 2 + 2.5,
+        alpha: 1
+      });
+    }
+
+    function spawnFirework() {
+      const palette = ['#f7f3eb', '#f3d492', '#e6b85c', '#faeccb'];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      const x = Math.random() * skyCanvas.width * 0.8 + skyCanvas.width * 0.1;
+      const y = Math.random() * skyCanvas.height * 0.42 + skyCanvas.height * 0.08;
+      const count = 34;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+        const speed = Math.random() * 2.1 + 0.6;
+        fireworks.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color,
+          alpha: 0.9,
+          decay: Math.random() * 0.011 + 0.008,
+          r: Math.random() * 1.5 + 0.6
+        });
+      }
+    }
+
+    /* =====================================================================
+       5. FOREGROUND FX CANVAS (CLICK SPARKLES & CONFETTI)
+       ===================================================================== */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let sparkles = [];
+    let confetti = [];
+
+    function spawnSparkleBurst(x, y, count = 10) {
+      const colors = ['#faeccb', '#f3d492', '#e6b85c', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 3.2 + 0.8;
+        sparkles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          r: Math.random() * 2.2 + 1
+        });
+      }
+    }
+
+    function burstAtElement(el) {
+      const rect = el.getBoundingClientRect();
+      spawnSparkleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
+    }
+
+    function launchConfetti(count = 120) {
+      const colors = ['#f3d492', '#e6b85c', '#faeccb', '#f7f3eb', '#d49d35'];
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: Math.random() * fxCanvas.width,
+          y: -15 - Math.random() * 80,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: Math.random() * 3.8 + 2.8,
+          w: Math.random() * 8 + 4,
+          h: Math.random() * 5 + 3,
+          rot: Math.random() * 360,
+          rotV: (Math.random() - 0.5) * 10,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1
+        });
+      }
+    }
+
+    // Subtle sparkle on any click
+    window.addEventListener('pointerdown', (e) => {
+      spawnSparkleBurst(e.clientX, e.clientY, 5);
+    });
+
+    function resizeCanvases() {
+      skyCanvas.width = window.innerWidth;
+      skyCanvas.height = window.innerHeight;
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+      initStars();
+    }
+
+    function animate() {
+      // --- Sky Layer ---
+      skyCtx.clearRect(0, 0, skyCanvas.width, skyCanvas.height);
+
+      // Twinkling stars
+      stars.forEach(s => {
+        s.phase += s.speed;
+        const a = s.baseAlpha * (0.65 + 0.35 * Math.sin(s.phase));
+        skyCtx.fillStyle = `rgba(247, 243, 235, ${a})`;
+        skyCtx.beginPath();
+        skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        skyCtx.fill();
+      });
+
+      // Occasional shooting stars
+      shootTick++;
+      if (shootTick > 260) {
+        if (Math.random() < 0.65) spawnShootingStar();
+        shootTick = 0;
+      }
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.alpha -= 0.018;
+        const grad = skyCtx.createLinearGradient(st.x, st.y, st.x - st.len, st.y - st.len * 0.42);
+        grad.addColorStop(0, `rgba(250, 236, 203, ${st.alpha})`);
+        grad.addColorStop(1, 'rgba(250, 236, 203, 0)');
+        skyCtx.strokeStyle = grad;
+        skyCtx.lineWidth = 1.5;
+        skyCtx.beginPath();
+        skyCtx.moveTo(st.x, st.y);
+        skyCtx.lineTo(st.x - st.len, st.y - st.len * 0.42);
+        skyCtx.stroke();
+        if (st.alpha <= 0) shootingStars.splice(i, 1);
+      }
+
+      // Fine elegant fireworks
+      fwTick++;
+      if (fwTick > 110) {
+        spawnFirework();
+        fwTick = 0;
+      }
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const p = fireworks[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.016;
+        p.alpha -= p.decay;
+        skyCtx.save();
+        skyCtx.globalAlpha = Math.max(0, p.alpha * 0.65);
+        skyCtx.fillStyle = p.color;
+        skyCtx.beginPath();
+        skyCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        skyCtx.fill();
+        skyCtx.restore();
+        if (p.alpha <= 0) fireworks.splice(i, 1);
+      }
+
+      // --- FX Layer ---
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.05;
+        sp.alpha -= 0.032;
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, sp.alpha);
+        fxCtx.fillStyle = sp.color;
+        fxCtx.beginPath();
+        fxCtx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.restore();
+        if (sp.alpha <= 0) sparkles.splice(i, 1);
+      }
+
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.rot += c.rotV;
+        if (c.y > fxCanvas.height - 60) c.alpha -= 0.03;
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, c.alpha);
+        fxCtx.translate(c.x, c.y);
+        fxCtx.rotate((c.rot * Math.PI) / 180);
+        fxCtx.fillStyle = c.color;
+        fxCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        fxCtx.restore();
+        if (c.alpha <= 0 || c.y > fxCanvas.height + 30) confetti.splice(i, 1);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    window.onload = function () {
+      resizeCanvases();
+      buildProgressStars();
+      updateProgressUI(1);
+      renderGratitudeGrid();
+      spawnFirework();
+      animate();
+    };
+  </script>
+</body>
+</html>
